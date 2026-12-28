@@ -1,0 +1,183 @@
+---
+title: "LLM API Latency: Modeling Time to First Token as a Continuous Random Variable"
+subtitle: 'Continuous Random Variables in R'
+output:
+  html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo    = TRUE,
+  message = FALSE,
+  warning = FALSE
+)
+```
+
+---
+
+## Objective
+
+In this lab, you will apply the theory of continuous random variables to a
+real-world engineering scenario involving LLM API response latency. By the end
+you should be able to:
+
+- Validate a proposed probability density function (pdf)
+- Derive and use the cumulative distribution function (cdf)
+- Compute expected value and variance
+
+---
+
+## Scenario: LLM API Response Latency
+
+When a software application calls an LLM API (e.g., OpenAI, Anthropic), a key
+performance metric is **Time to First Token (TTFT)**: the number of seconds
+between sending a request and receiving the first token of the response.
+
+Engineers have proposed the following pdf to model $X$, the TTFT (in seconds)
+for a randomly selected API call:
+
+$$f(x) = \frac{1}{8}(4 - x), \quad 0 \leq x \leq 4$$
+
+All parts of this lab are based on this model.
+
+---
+
+## Part 1 — Probability Density Function
+
+### Task 1.1 Define $f(x)$ in R and Verify It Is a Valid PDF
+
+**Your Task:** Translate $f(x) = \frac{1}{8}(4-x)$ into an R function. Then
+verify both conditions for a valid pdf: (1) $f(x) \geq 0$ on $[0, 4]$, and
+(2) $\int_0^4 f(x)\, dx = 1$.
+
+```{r}
+f <- function(x) {
+  ifelse(x >= 0 & x <= 4, (1/8) * (4 - x), 0)
+}
+
+# Condition 1: f(x) >= 0 on [0,4]
+x_vals <- seq(0, 4, by = 0.01)
+all(f(x_vals) >= 0)
+
+# Condition 2: total area = 1
+integrate(f, lower = 0, upper = 4)
+```
+
+### Task 1.2 Visualize the PDF
+
+**Your Task:** Plot $f(x)$ over $[0, 4]$ using `curve()`. Label axes clearly
+and add a descriptive title.
+
+```{r}
+curve(f(x), from = 0, to = 4,
+      main = "PDF of TTFT for API Calls",
+      xlab = "Time to First Task(seconds)",
+      ylab = "Probability Density",
+      lwd = 2, col= "blue")
+```
+
+**Question**:
+
+What does the shape of the pdf tell us about the distribution of
+latency values? Does $f(1) = P(X = 1)$? Explain.
+
+**Your response:** 
+The shape of the pdf is a straight line, highest at x=0(f(0)=.5) and decreasing linearity to 0 at x=4, meaning short TTFTs are more likely than long ones. The API tends to respond quickly, with the chance of a slow response tapering off as latency increases.
+
+No, f(1) ≠ P(X=1). For a continuous random variable, $P(X=1) = 0$ always, since a single point has no width. $f(1) = 0.375$ is a density, not a probability — probabilities only come from integrating f(x) over an interval, not evaluating it at a single point.
+---
+
+## Part 2 — Cumulative Distribution Function
+
+### Task 2.1 Derive and Define the CDF
+
+**Your Task:** Derive $F(x)$ analytically by computing
+$\int_0^x \frac{1}{8}(4-t)\, dt$. Then define `F_cdf()` in R and verify
+$F(0) = 0$ and $F(4) = 1$.
+
+```{r}
+F_cdf <- function(x) {
+  ifelse (x < 0, 0,
+  ifelse (x >= 4, 1,
+          (8*x -x^2)/ 16))
+}
+F_cdf(0)
+F_cdf(4)
+```
+
+
+### Task 2.2 Compute Probabilities Using the CDF
+
+**Your Task:** Use `F_cdf()` to answer the following two probability questions.
+
+**Probability 1:** What is $P(X < 1)$? 
+
+```{r}
+F_cdf(1)
+```
+
+**Probability 2:** What fraction of API calls exceed 2 seconds?
+
+```{r}
+1-F_cdf(2)
+```
+
+
+### Task 2.3 Find the Median TTFT
+
+**Your Task:** Find the median $m$ satisfying $F(m) = 0.5$ using `uniroot()`.
+Then verify the result by substituting back into `F_cdf()`.
+
+```{r}
+median_fn <- function(x) F_cdf(x) - 0.5
+
+m <- uniroot(median_fn, lower = 0, upper = 4)$root
+m
+
+F_cdf(m)
+```
+
+
+**Question**:
+
+The median is less than the mean. What does this tell you about the shape of the distribution?
+
+
+**Your response:** 
+Since the median (≈1.17 sec) is less than the mean (≈1.33 sec), the distribution is right-skewed — a few longer TTFT values near 4 seconds pull the mean upward, even though more than half of all API calls finish faster than 1.17 seconds.
+---
+
+## Part 3 — Expected Value and Variance
+
+### Task 3.1 Compute $E(X)$ and $V(X)$
+
+**Your Task:** Compute $E(X)$ and $V(X)$ using `integrate()` in R. Use the
+shortcut formula $V(X) = E(X^2) - [E(X)]^2$.
+
+```{r}
+# E(X)
+EX_result <- integrate(function(x) x * f(x), lower = 0, upper = 4)
+EX <- EX_result$value
+
+# E(X^2)
+EX2_result <- integrate(function(x) x^2 * f(x), lower = 0, upper = 4)
+EX2 <- EX2_result$value
+
+# Variance and SD
+VarX <- EX2 - EX^2
+SDX <- sqrt(VarX)
+
+EX
+VarX
+SDX
+```
+
+**Question**:
+
+Interpret $E(X) \approx 1.33$ seconds in plain language for a
+non-technical product manager. Is the variability ($SD \approx 0.94$ sec)
+large or small relative to the mean?
+
+**Your response:**  
+On average, an API call takes about 1.33 seconds to receive its first token, but with a standard deviation of about 0.94 seconds — roughly 70% of the mean — that's a lot of relative variability. Response times swing quite a bit from call to call rather than clustering tightly around the average, so users shouldn't expect consistent speed: some calls will feel snappy, others could stretch closer to the 4-second ceiling. That inconsistency may be worth addressing even if the average looks fine on its own.
+---

@@ -1,0 +1,183 @@
+---
+title: "Netflix Retention: Conditional Probability, Independence and Bayes' Theorem"
+subtitle: 'Applying Conditional Probability and Bayes’ Theorem in R'
+output:
+  html_document
+---
+
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = TRUE,
+  message = FALSE,
+  warning = FALSE
+)
+```
+
+
+## Objective
+
+In this lab, you will apply the concepts of Conditional Probability, Independence, and Bayes' Theorem. You will act as a Netflix Data Scientist to evaluate whether a user’s first-watched genre is associated with subscription retention behavior.
+
+---
+
+## Part 1 - Conditional Probability
+
+### Task 1.1 
+
+Load the Netflix dataset (`netflix_retention.csv`).
+
+> This lab used a course-provided Netflix retention dataset, which isn't included here.
+
+```{r}
+netflix<- read.csv("netflix_retention.csv")
+status_values <- unique(c(netflix$Status))
+listed_in_values <- unique(c(netflix$listed_in))
+status_values
+listed_in_values
+
+
+```
+
+**Question:** 
+
+What are the possible values of `Status` and `listed_in`?
+
+**Your response:** 
+Values of "Status" are Stay"&"Cancel" and "Listed_in" are "Documentaries" and "Comedies".
+P(A) = 2
+P(B) = 2
+
+### Task 1.2 
+
+Calculate the conditional probability $$P(\text{Stay} \mid \text{Documentary}).$$
+
+```{r}
+tbl <- table(netflix$Status, netflix$listed_in)
+tbl
+
+p_stay_giv_doc <- sum(netflix$Status == "Stay" & netflix$listed_in == "Documentaries")/
+  sum(netflix$listed_in == "Documentaries")
+
+p_stay_giv_doc
+```
+
+
+**Question:** 
+
+Why is $P(\text{Stay} \mid \text{Documentary})$ not the same thing as $P(\text{Documentary} \mid \text{Stay})$
+
+**Your response:** 
+The two conditional probabilties measure differently. 
+$P(\text{Stay} \mid \text{Documentary})$ attention to only the documentary titles and what fraction stayed.
+$P(\text{Documentary} \mid \text{Stay})$ restricts to only titles with status Stay and ask what fraction were Documentaries.
+---
+
+## Part 2 - Independence
+
+You will test if Retention Status is independent of the "Comedies" genre.
+
+### Task 2.1 
+
+Compare the marginal probability of a user staying $P(\text{Stay})$ with the conditional probability $P(\text{Stay} \mid \text{Comedies})$.
+
+```{r}
+netflix <- read.csv("netflix_retention.csv")
+#Marginal probability
+p_stay <- mean(netflix$Status == "Stay")
+p_stay
+p_stay_given_comedy <- sum(netflix$Status == "Stay" & netflix$listed_in == "Comedies")/sum(netflix$listed_in == "Comedies")
+p_stay_given_comedy
+```
+
+
+**Question:** 
+
+Are "Stay" and "Comedy" independent in this dataset? Justify your answer using the values calculated above.
+
+**Your response:** 
+Closely dependent on the values of P(Stay) and P(Stay | Comedy). If P(Stay) equals P(Stay | Comedy), then "Stay" and "Comedy" are independent. Otherwise, they are dependent. But they are not equal, so "Stay" and "Comedy" are not independent. Mathematically- they are dependent but to a small degree. 
+---
+
+## Part 3 - Bayes' Theorem
+
+Suppose you observe that a user has cancelled their subscription. Instead of asking how likely cancellation is for comedy viewers, you now want to update your belief about the user’s original genre choice.
+
+### Task 3.1 
+
+Using the empirical proportions from your dataset, compute the probability that the user’s first-watched genre was Comedies given that they cancelled:
+$$P(\text{Comedy} \mid \text{Cancel}).$$
+  
+```{r}
+netflix <- read.csv("netflix_retention.csv")
+
+#Prior: Probability a title is comedy
+p_comedy <- mean(netflix$listed_in == "Comedies")
+p_comedy
+
+#Overall probability of cancellation
+p_cancel <- mean(netflix$Status == "Cancel")
+p_cancel
+
+#Likelihood of cancellation given the title is a comedy
+p_cancel_given_comedy <- sum(netflix$Status == "Cancel" & netflix$listed_in == "Comedies") /sum(netflix$listed_in == "Comedies")
+p_cancel_given_comedy
+
+#Bayes Theorem
+p_comedy_given_cancel <- (p_cancel_given_comedy*p_comedy)/p_cancel
+p_comedy_given_cancel
+
+```
+
+
+**Question:** 
+
+Explain how Bayes' Theorem updates our initial belief ($P(\text{Comedy})$) after observing the evidence that the user cancelled.
+
+
+**Your response:** 
+P(Comedy) is the prior belief — the probability a user's genre was Comedy before any evidence. Bayes' Theorem updates this using the evidence that the user cancelled, giving the posterior P(Comedy∣Cancel).
+The posterior (0.195) is lower than the prior (0.225) because Comedy viewers cancel less often (16.5%) than average (19.0%). Since cancellation is less common among Comedy viewers, seeing a cancellation is actually weak evidence against Comedy — so Bayes' Theorem revises the belief downward.
+---
+
+## Part 4 - Visualization
+
+The `prop.table()` function is a powerful tool in R for converting frequency tables into conditional probability tables.
+
+### Task 4.1 
+
+Visualize the relationship between Genre and Retention. You are free to choose the plot type that best represents the conditional probabilities.
+
+```{r}
+netflix <- read.csv("netflix_retention.csv")
+# Build a frequency table: rows = genre, columns = status
+freq_tbl <- table(netflix$listed_in, netflix$Status)
+freq_tbl
+
+# Convert to conditional probabilities: P(Status | Genre)
+# margin = 1 means each ROW (genre) sums to 1 -> conditions on genre
+cond_tbl <- prop.table(freq_tbl, margin = 1)
+cond_tbl
+
+# Visualize as a stacked (or grouped) bar chart
+barplot(t(cond_tbl),
+        beside = TRUE,
+        col = c("steelblue", "tomato"),
+        legend.text = TRUE,
+        args.legend = list(x = "topright", title = "Status"),
+        xlab = "Genre",
+        ylab = "Conditional Probability",
+        main = "P(Status | Genre)",
+        ylim = c(0, 1))
+
+```
+
+
+**Question:** 
+
+Why did you choose this specific type of plot to illustrate conditional probability?
+
+
+**Your response:** 
+Bar chart visualizes what fraction stayed and cancelled. Bar charts are best for comparsion, proportions within categories and grouping by genre. 
+---

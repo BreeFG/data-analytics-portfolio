@@ -1,0 +1,232 @@
+---
+title: "Visualizing Air Quality Data: Distributions, Skew and Outliers"
+subtitle: 'Visualizing Data and Understanding Distributions'
+output:
+  html_document
+---
+
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = TRUE,
+  message = FALSE,
+  warning = FALSE,
+  fig.width = 7,
+  fig.height = 4.5
+)
+```
+
+## Objective
+
+The goal of this lab is to practice **graphical summaries of data** using R. You will learn how to choose appropriate plots based on variable type and how to describe a distribution using center, spread, shape, and potential outliers.
+
+
+---
+
+## Dataset: Load a Dataset (Built-in)
+
+We will use a built-in dataset called `airquality` (New York air quality measurements, 1973).
+
+```{r}
+data(airquality)
+(airquality)
+```
+
+---
+
+## Part 1 — Bar Plots (Categorical Data)
+
+### Task 1.1 Create a categorical variable named `Month_f` (Month as a factor)
+
+In the dataset, `Month` is stored as numbers (5–9).
+
+> Tip: You can label months as `May`, `Jun`, `Jul`, `Aug`, `Sep`.  
+
+A **factor** tells R: “treat this as categories.”
+
+- `factor()` converts a variable to categories
+- `levels` are the possible categories
+- `labels` are the names shown on plots
+
+```{r}
+Month_f <- factor(c(airquality$Month),
+                             level = 5:9,
+                             labels = c("May","Jun", "Jul", "Aug", "Sep"))
+```
+
+### Task 1.2 Create a frequency table of `Month_f` using `table()`
+
+The function `table()` counts how many times each category appears.
+
+```{r}
+table(Month_f)
+```
+
+### Task 1.3 Create a bar plot with `barplot()`
+
+A **bar plot** is best for **categorical** variables.
+
+**Required:** Include a meaningful **title** and **axis labels**.
+
+```{r}
+barplot(table(Month_f),
+        Main = ("Monthly Airquality"),
+        xlab = "Month",
+        ylab = "Count")
+```
+
+#### Quick check
+Why is a bar plot appropriate for `Month_f`?
+
+**Your response:**
+Bar plot is used to display counts for categorical variables.
+#### Interpretation
+What do the bar heights represent in your plot (counts or proportions)? In one sentence, explain when a **relative frequency** (proportion) bar plot might be more useful.
+
+**Your response:**
+The bar heights represent how many each month appeared. Relative Frequency is used when comparing specific height to the total heights. 
+---
+
+## Part 2 — Stem-and-Leaf plot + Dotplot (Small Quantitative Data)
+
+Now we look at a small set of quantitative values.
+
+### Dataset (Do Not Modify)
+
+Run the following code to create a small random sample (20 non-missing ozone values)
+
+- `Ozone` has missing values.  
+- `na.omit()` removes missing values (`NA`).
+- We take a small sample to make stem-and-leaf and dotplots easy to read.
+
+```{r}
+# Do not modify this chunk
+set.seed(603)
+oz <- na.omit(airquality$Ozone)
+oz_small <- sample(oz, size = 20) # 20 random sample
+oz_small
+```
+
+### Task 2.1 Create a stem-and-leaf plot of `oz_small` with `stem()`
+
+A stem-and-leaf plot shows the **shape** while keeping the original numbers.
+
+```{r}
+sort(oz_small)
+stem(oz_small, scale = 2)
+```
+
+### Task 2.2 Create a dotplot of `oz_small` with `stripchart()`
+
+A dotplot places each observation on a number line.
+
+```{r}
+airquality_oz_sample <- c(oz_small)
+stripchart(airquality_oz_sample, method = "stack",
+           pch = 20, at = 0,
+           main = "Small Random Sample (20 non-missing ozone values)",
+           xlab = "Values")
+```
+
+#### Interpretation
+
+- Based on your stem-and-leaf plot and dotplot, describe the **shape** of `oz_small`
+(e.g., symmetric, right-skewed, left-skewed). 
+- Do you see any values that look unusual?
+
+**Your response:**
+Based on the stem-and-leaf plot and dot plot the data is positively skewed (right-skewed). Both seem to report lower air quality from the oz_small samples. 
+---
+
+## Part 3 — Histograms (Larger Quantitative Data)
+
+A **histogram** is best for larger numerical datasets.
+
+### Task 3.1 Create a histogram of ozone (`oz`) with `hist()`
+
+**Required:** Include a meaningful **title** and **x-axis label**.
+
+```{r}
+data(airquality)
+hist(airquality$Oz, main = "Airquality: Ozone",
+     xlab = "Record Ozone Numbers")
+```
+
+### Task 3.2 What does `breaks` mean?
+
+In a histogram, we group values into bins (intervals).  
+The `breaks` argument controls **how many bins** we use.
+
+Try two different bin choices and compare.
+
+> Tip: A common comparison is something like `breaks = 8` vs. `breaks = 20` (or similar).
+
+```{r}
+par(mfrow = c(1,2))
+hist(airquality$Oz, breaks = 8, main = "", xlab = "Record Ozone Numbers")
+hist(airquality$Oz, breaks = 20, main = "", xlab = "Record Ozone Numbers")
+```
+
+#### Interpretation
+
+- What changes when you use more bins?  
+- Does your overall conclusion about the distribution shape change?
+- In 2–3 sentences, describe the distribution of ozone using at least **two** of the following terms: **center, spread, skewed/symmetric, unimodal/bimodal, outliers**.
+
+**Your response:**
+1. Increasing the bins provides a more detail varation of frequency. 
+2. The shape is remains positively skewed with a decrease in the 50-60 count causing the shape to be bimodal.
+3. The bin widths affected the appearance of the histogram used for the data set displaying a positively skewed and a bimodal shape. High data frequency is recorded in the lower to mid numbers with a small count of outliers reported in very high numbers.
+---
+
+## Part 4 — Boxplots (Compact Summary + Outliers)
+
+A **boxplot** summarizes a distribution using quartiles.
+
+### Task 4.1 Create a boxplot of ozone (`oz`)
+
+**Required:** Include a meaningful **title** and **y-axis label**.
+
+```{r}
+boxplot(airquality$Oz,
+        main = "Airquality: Ozone",
+        xlab = "Record Ozone Numbers",
+        horizontal = TRUE)
+```
+
+#### Interpretation
+- What does the boxplot suggest about potential outliers?  
+(Outliers often appear as points beyond the whiskers.)
+- In 1–2 sentences, describe the **center** (median) and **spread** (IQR) shown by the boxplot.
+
+**Your response:**
+1. Outliers fall far above the range of the data. Most days ozone levels clustered between low to medium range. Ozone levels may have spiked due to weather.
+2. Center ozone level is in 31.5, meaning half above and half below. Spread range 42.25(Q1=18 to Q3=63).
+---
+
+## Part 5 — Side-by-Side Boxplots (Comparing Groups)
+
+We often compare a quantitative variable across categories.
+
+### Task 5.1 Create side-by-side boxplots of `Ozone` by `Month_f`
+
+**Required:** Include a meaningful **title** and axis labels.
+
+```{r}
+airquality$Month_f <- factor(airquality$Month,
+                             levels = 5:9,
+                             labels = c("May","Jun", "Jul", "Aug", "Sep"))
+
+boxplot(Ozone ~ Month_f, data = airquality,
+        main = "Ozone Levels by Month",
+        xlab = "Month",
+        ylab = "Ozone")
+```
+
+#### Interpretation
+In 2–3 sentences, compare ozone levels across months.  
+Mention at least one: center (median), spread (IQR), or outliers.
+
+**Your response:**
+Ozone levels are lowest  and consistent in May and June with medians around 20 and July and August show sligt higher median. Outliers spikes outside the summer peaks. 
+---

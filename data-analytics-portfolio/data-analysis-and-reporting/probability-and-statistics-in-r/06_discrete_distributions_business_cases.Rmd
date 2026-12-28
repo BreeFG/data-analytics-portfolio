@@ -1,0 +1,120 @@
+---
+title: "Discrete Distributions for Business Cases: Binomial, Poisson, Geometric and Hypergeometric"
+subtitle: 'Special Discrete Distributions in R'
+output:
+  html_document
+---
+
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = TRUE,
+  message = FALSE,
+  warning = FALSE
+)
+```
+
+## Objective
+
+In this lab, you will analyze several real-world business scenarios. Your goal is to apply the appropriate special discrete probability distributions by:
+
+- Identifying whether a scenario follows a Bernoulli, Binomial, Hypergeometric, Poisson, Geometric, or Negative Binomial distribution.
+- Using built-in R functions to compute exact probabilities for these scenarios.
+- Applying the "5% Rule" to approximate probabilities in massive datasets.
+
+---
+
+## Part A — Semiconductor Quality Control
+
+A semiconductor factory produces microchips where the historical defect rate is 3% (0.03). Assume the quality of each chip is independent of the others. A quality assurance engineer randomly selects a batch of 40 chips from the massive daily production line.
+
+### Questions
+
+**A1.** What is the probability that **exactly 2** chips in the batch are defective? Which distribution did you use and why?
+
+**A2.** What is the probability that **at most 1** chip in the batch is defective?
+
+### Answers
+
+```{r}
+
+lambda <- 40*.03  #=1.2
+dpois(2, lambda) #approximate p(x=2)
+ppois(1, lambda) #approximate p(x<=1)
+
+
+```
+
+---
+
+## Part B — Customer Support Traffic
+
+A corporate IT helpdesk receives an average of 18 support tickets per hour during the morning shift. Assume the arrival of tickets follows a Poisson process.
+
+### Questions
+
+**B1.** What is the probability that the helpdesk receives **exactly 15** tickets in a given hour?
+
+**B2.** The helpdesk manager wants to ensure there is enough staff. What is the probability that the helpdesk experiences a sudden spike and receives **more than 25** tickets in a given hour?
+
+
+### Answers
+
+```{r}
+dpois(15, lambda = 18)
+1-ppois(25, lambda =18)
+
+```
+
+
+---
+
+## Part C — Marketing Conversions 
+
+A software-as-a-service (SaaS) company knows that a sales representative has a 15% (0.15) probability of successfully converting a "free trial" user into a "paid subscriber" during a follow-up phone call. Assume each phone call is an independent event.
+
+### Questions
+
+**C1.** What is the probability that the sales rep faces exactly 5 rejections (failures) before getting their **first** successful conversion on the 6th call?
+
+**C2.** The sales rep needs to secure exactly 3 new subscriptions to meet their daily quota. What is the probability that they experience exactly 12 rejections before securing their **third** successful conversion?
+
+### Answers
+
+```{r}
+dgeom(5, prob = .15)
+dnbinom(12, size =3, prob=0.15)
+```
+
+---
+
+## Part D — National Election Polling
+
+A state has exactly 2,000,000 registered voters. A recent internal database shows that 1,100,000 of these voters support a newly proposed policy. A polling agency randomly selects a sample of 1,500 voters without replacement to conduct a phone survey.
+
+### Questions
+
+**D1.** Calculate the **exact** probability that exactly 850 voters in the sample support the policy using the appropriate distribution for sampling without replacement.
+
+**D2.** Calculate the **approximate** probability using the Binomial distribution.
+
+**D3.** Are the two probabilities virtually the same?
+
+### Answers
+
+```{r}
+N <- 2000000  # total registered voters
+K <- 1100000  # voters supporting the policy
+n <- 1500     # sample size
+k <- 850      # supporters in sample
+
+# D1: exact probability via hypergeometric distribution
+exact_prob <- dhyper(k, m = K, n = N - K, k = n)
+exact_prob
+
+# D2: approximate probability via binomial distribution
+approx_prob <- dbinom(k, size = n, prob = K / N)
+approx_prob
+```
+
+---

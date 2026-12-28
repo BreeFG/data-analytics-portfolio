@@ -1,0 +1,195 @@
+---
+title: "Counting Techniques and a Quality-Control Simulation"
+subtitle: 'Counting Techniques: Product Rule, Permutations, and Combinations in R'
+output:
+  html_document
+---
+
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = TRUE,
+  message = FALSE,
+  warning = FALSE
+)
+# Load necessary libraries
+library(gtools)
+```
+
+
+## Objective
+
+In this lab, you will apply counting techniques to real-world scenarios using R. You will use the product rule, permutations, and combinations to determine the size of sample spaces and compute probabilities for equally likely outcomes.
+
+---
+
+## Part 1 — Cybersecurity
+
+As a security consultant, you need to calculate how long it would take to crack different types of codes. The strength of a password depends on whether repetition is allowed and on the number of characters used.
+
+### Task 1.1 
+
+A security system requires a 5-character "Smart-Code" consisting of:
+
+  - 2 Uppercase letters (A–Z)
+
+  - 3 Digits (0–9)
+
+Calculate the total number of unique codes possible using the product rule.
+
+```{r}
+smart_code <- 26*26*10*10*10
+smart_code
+
+```
+
+
+### Task 1.2 
+
+Compare two types of 4-letter PINs using the 26 letters of the alphabet.
+
+1. **Type A**: All 4 letters must be different.
+
+2. **Type B**: Letters can be repeated.
+
+How many PINs are possible for each type? 
+
+```{r}
+library(gtools)
+upper_case <- LETTERS
+pin_A <- permutations(n=26,r=4,v=upper_case,repeats.allowed = FALSE)
+pin_B <- permutations(n=26,r=4,v=upper_case,repeats.allowed = TRUE)
+nrow(pin_A)
+nrow(pin_B)
+```
+
+**Questions:**
+
+1. Why does allowing repetition (sampling with replacement) create many more possible outcomes than sampling without replacement?
+
+2. If a computer can guess 100,000 codes per second, how many seconds would it take to crack the "No Repeat" PIN?
+
+**Your response:** 
+1. The number of outcomes increases rapidly as the number of positions grows relative to the pool size. The number of choices remains the same for each draw, and a number can appear again in a different position.
+2. Time= 3.588 seconds  ("no repeat" pin) 358800 / (codes) 100000
+---
+
+## Part 2 — HR Analytics
+
+A tech startup is forming a specialized task force from a pool of 20 employees: **8 Data Scientists** and **12 Software Engineers**.
+
+### Task 2.1 
+
+The CEO wants to pick a 5-person committee where roles do not matter.
+
+1. How many ways can any 5 people be chosen?
+
+2. How many ways can exactly **2 Data Scientists** and **3 Software Engineers** be chosen?
+
+```{r}
+data_sci <- 8
+eng <- 12
+total_emp <- sum(data_sci + eng)
+employees <- 1:total_emp
+task_force <- combinations(n = 20, r= 5, v=employees,repeats.allowed = FALSE)
+nrow(task_force)
+
+choose(8,2)*choose(12,3)
+
+```
+
+### Task 2.2 
+
+Instead of a committee, the CEO wants to assign 3 specific roles: **Lead**, **Secretary**, and **Analyst**. How many ways can these roles be filled from the 20 employees?
+
+```{r}
+task_force <- permutations(n = 20, r= 3, v=employees,repeats.allowed = FALSE)
+nrow(task_force)
+```
+
+
+**Question**:
+
+Based on the "equally likely outcomes" rule, what is the probability that the committee consists of only Software Engineers?
+
+**Your response:** 
+```{r}
+choose(12,5)/choose(20,5)
+```
+
+---
+
+## Part 3 — Quality Control
+
+As a Data Scientist for a smartphone manufacturer, you are investigating a batch of 15 phones that were flagged for potential battery overheating issues.
+
+- 6 phones are Defective (D).
+
+- 9 phones are Good (G).
+
+Management decides to randomly select 4 phones without replacement for destructive testing.
+
+### Task 3.1 
+
+Calculate the probability that **at least one** of the 4 selected phones are **defective**.
+
+
+```{r}
+library(gtools)
+Defective <- 6
+Good <- 9
+phones <- Defective + Good
+
+def_total <- c(rep("Defective", Defective), rep("Good", Good))
+idx <- combinations(n = phones, r = 4, repeats.allowed = FALSE)
+test <- apply(idx, c(1, 2), function(i) def_total[i])
+one_def <- sum(apply(test, 1, function(row) any(row == "Defective")))
+total <- nrow(test)
+
+prob <- one_def / total
+prob
+```
+
+### Task 3.2 
+
+Verify your theoretical probability calculated in Task 3.1 using a simulation.
+
+- **Simulation Setup**: Simulate 10,000 trials of selecting 4 phones (without replacement) from a batch of 15 phones consisting of 6 defective (D) and 9 good (G).
+
+- **Evaluation**: For each trial, determine if the selection contains **at least one defective phone**.
+
+- **Empirical Probability**: Calculate the proportion of trials in which at least one defective phone appears.
+
+- **Comparison**: Compare the simulated (empirical) result with your theoretical probability from Task 3.1 to validate the model.
+
+```{r}
+set.seed(123)
+Defective <- 6
+Good <- 9
+
+
+def_total <- c(rep("Defective", Defective), rep("Good", Good))
+n_trials <- 10000
+
+simulate_trial <- function(x) {
+  draw <- sample(def_total, size = 4, replace = FALSE)
+  any(draw == "Defective") 
+}
+results <- replicate(n_trials, simulate_trial(1))
+
+empirical_prob <- mean(results)
+empirical_prob
+```
+
+
+**Questions**:
+
+1. Does the simulation result support your theoretical calculation in Task 3.1?
+
+2. If the testers find zero defective phones in their sample of 4, does this mean the whole batch is safe? Calculate $P(\text{Defective} = 0)$ to explain your reasoning.
+
+**Your response:**
+1. Yes. With set.seed and 10000 trials should come out closely matched due to the Law of Large Numbers. As the trials grow empirical porportions adjust to the true probabilty. 
+2. No. Finding zero defective phones is not conclusive since we know 9%  are defective phones in the batch. 
+
+---

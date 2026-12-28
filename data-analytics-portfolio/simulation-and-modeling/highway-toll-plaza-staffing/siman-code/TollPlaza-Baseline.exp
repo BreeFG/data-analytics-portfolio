@@ -1,0 +1,99 @@
+PROJECT,      "Project2-Team2-Baseline","Team 2",,,No,Yes,Yes,Yes,No,No,No,No,No,No;
+
+ATTRIBUTES:   Pick Change Booth_att:
+              Pick Exact Booth_att:
+              CarType,DATATYPE(Real);
+
+VARIABLES:    Booth 8 Process.WIP,CLEAR(System),CATEGORY("Exclude-Exclude"),DATATYPE(Real):
+              Booth 7 Process.NumberIn,CLEAR(Statistics),CATEGORY("Exclude"):
+              Booth 7 Process.NumberOut,CLEAR(Statistics),CATEGORY("Exclude"):
+              Booth 4 Process.NumberOut,CLEAR(Statistics),CATEGORY("Exclude"):
+              Booth 2 Process.WIP,CLEAR(System),CATEGORY("Exclude-Exclude"),DATATYPE(Real):
+              Booth 2 Process.NumberOut,CLEAR(Statistics),CATEGORY("Exclude"):
+              Booth 5 Process.NumberIn,CLEAR(Statistics),CATEGORY("Exclude"):
+              Booth 8 Process.NumberOut,CLEAR(Statistics),CATEGORY("Exclude"):
+              Booth 1 Process.NumberIn,CLEAR(Statistics),CATEGORY("Exclude"):
+              Booth 1 Process.WIP,CLEAR(System),CATEGORY("Exclude-Exclude"),DATATYPE(Real):
+              Booth 1 Process.NumberOut,CLEAR(Statistics),CATEGORY("Exclude"):
+              Booth 3 Process.NumberIn,CLEAR(Statistics),CATEGORY("Exclude"):
+              Booth 7 Process.WIP,CLEAR(System),CATEGORY("Exclude-Exclude"),DATATYPE(Real):
+              Booth 8 Process.NumberIn,CLEAR(Statistics),CATEGORY("Exclude"):
+              Booth 3 Process.NumberOut,CLEAR(Statistics),CATEGORY("Exclude"):
+              Dispose 1.NumberOut,CLEAR(Statistics),CATEGORY("Exclude"):
+              Booth 2 Process.NumberIn,CLEAR(Statistics),CATEGORY("Exclude"):
+              Booth 4 Process.WIP,CLEAR(System),CATEGORY("Exclude-Exclude"),DATATYPE(Real):
+              Needs Change?.NumberOut False,CLEAR(Statistics),CATEGORY("Exclude"):
+              Booth 4 Process.NumberIn,CLEAR(Statistics),CATEGORY("Exclude"):
+              Booth 5 Process.NumberOut,CLEAR(Statistics),CATEGORY("Exclude"):
+              Booth 3 Process.WIP,CLEAR(System),CATEGORY("Exclude-Exclude"),DATATYPE(Real):
+              Cars Arrive.NumberOut,CLEAR(Statistics),CATEGORY("Exclude"):
+              Open(8),CLEAR(System),CATEGORY("User Specified-User Specified"),DATATYPE(Real),0,0,1,1,1,1,0,0:
+              Booth 6 Process.WIP,CLEAR(System),CATEGORY("Exclude-Exclude"),DATATYPE(Real):
+              Booth 6 Process.NumberIn,CLEAR(Statistics),CATEGORY("Exclude"):
+              Needs Change?.NumberOut True,CLEAR(Statistics),CATEGORY("Exclude"):
+              Booth 5 Process.WIP,CLEAR(System),CATEGORY("Exclude-Exclude"),DATATYPE(Real):
+              Booth 6 Process.NumberOut,CLEAR(Statistics),CATEGORY("Exclude");
+
+QUEUES:       Booth 4 Process.Queue,FIFO,,AUTOSTATS(Yes,,):
+              Booth 7 Process.Queue,FIFO,,AUTOSTATS(Yes,,):
+              Booth 3 Process.Queue,FIFO,,AUTOSTATS(Yes,,):
+              Booth 8 Process.Queue,FIFO,,AUTOSTATS(Yes,,):
+              Booth 1 Process.Queue,FIFO,,AUTOSTATS(Yes,,):
+              Booth 5 Process.Queue,FIFO,,AUTOSTATS(Yes,,):
+              Booth 2 Process.Queue,FIFO,,AUTOSTATS(Yes,,):
+              Booth 6 Process.Queue,FIFO,,AUTOSTATS(Yes,,);
+
+PICTURES:     Picture.Person:
+              Picture.Green Ball:
+              Picture.Red Ball:
+              Picture.Yellow Ball:
+              Picture.Report:
+              Picture.Box:
+              Picture.Blue Ball;
+
+RESOURCES:    Toll Booth 8,Capacity(1),,,COST(0.0,0.0,0.0),CATEGORY(Resources),,AUTOSTATS(Yes,,):
+              Toll Booth 7,Capacity(1),,,COST(0.0,0.0,0.0),CATEGORY(Resources),,AUTOSTATS(Yes,,):
+              Toll Booth 6,Capacity(1),,,COST(0.0,0.0,0.0),CATEGORY(Resources),,AUTOSTATS(Yes,,):
+              Toll Booth 5,Capacity(1),,,COST(0.0,0.0,0.0),CATEGORY(Resources),,AUTOSTATS(Yes,,):
+              Toll Booth 4,Capacity(1),,,COST(0.0,0.0,0.0),CATEGORY(Resources),,AUTOSTATS(Yes,,):
+              Toll Booth 3,Capacity(1),,,COST(0.0,0.0,0.0),CATEGORY(Resources),,AUTOSTATS(Yes,,):
+              Toll Booth 1,Capacity(1),,,COST(0.0,0.0,0.0),CATEGORY(Resources),,AUTOSTATS(Yes,,):
+              Toll Booth 2,Capacity(1),,,COST(0.0,0.0,0.0),CATEGORY(Resources),,AUTOSTATS(Yes,,);
+
+STATIONS:     Booth 3,,,Booth 3,AUTOSTATS(Yes,,):
+              Booth 2,,,Booth 2,AUTOSTATS(Yes,,):
+              Booth 1,,,Booth 1,AUTOSTATS(Yes,,):
+              Booth 7,,,Booth 7,AUTOSTATS(Yes,,):
+              Booth 6,,,Booth 6,AUTOSTATS(Yes,,):
+              Booth 5,,,Booth 5,AUTOSTATS(Yes,,):
+              Booth 4,,,Booth 4,AUTOSTATS(Yes,,):
+              Booth 8,,,Booth 8,AUTOSTATS(Yes,,);
+
+REPLICATE,    30,,HoursToBaseTime(6),Yes,Yes,,,,24,Seconds,No,No,,,Yes,No;
+
+EXPRESSIONS:  Pick Change Booth PS(4,4),Booth 1,,,NQ(Booth 1 Process.Queue) + NR(Toll Booth 1) + 9999*(1 - Open(1)),Booth 2,,,
+              NQ(Booth 2 Process.Queue) + NR(Toll Booth 2) + 9999*(1 - Open(2)),Booth 3,,,
+              NQ(Booth 3 Process.Queue) + NR(Toll Booth 3) + 9999*(1 - Open(3)),Booth 4,,,
+              NQ(Booth 4 Process.Queue) + NR(Toll Booth 4) + 9999*(1 - Open(4)):
+              Pick Exact Booth PS(4,8),Booth 8,,,NQ(Booth 8 Process.Queue) + NR(Toll Booth 8) + 9999*(1 - Open(8)),Booth 7,,,
+              NQ(Booth 7 Process.Queue) + NR(Toll Booth 7) + 9999*(1 - Open(7)),Booth 6,,,
+              NQ(Booth 6 Process.Queue) + NR(Toll Booth 6) + 9999*(1 - Open(6)),Booth 5,,,
+              NQ(Booth 5 Process.Queue) + NR(Toll Booth 5) + 9999*(1 - Open(5)),Booth 4,,,
+              NQ(Booth 4 Process.Queue) + NR(Toll Booth 4) + 9999*(1 - Open(4)),Booth 3,,,
+              NQ(Booth 3 Process.Queue) + NR(Toll Booth 3) + 9999*(1 - Open(3)),Booth 2,,,
+              NQ(Booth 2 Process.Queue) + NR(Toll Booth 2) + 9999*(1 - Open(2)),Booth 1,,,
+              NQ(Booth 1 Process.Queue) + NR(Toll Booth 1) + 9999*(1 - Open(1));
+
+ENTITIES:     Entity 1,Picture.Report,0.0,0.0,0.0,0.0,0.0,0.0,AUTOSTATS(Yes,,):
+              Exact Car,Picture.Report,0.0,0.0,0.0,0.0,0.0,0.0,AUTOSTATS(Yes,,):
+              Change Car,Picture.Report,0.0,0.0,0.0,0.0,0.0,0.0,AUTOSTATS(Yes,,);
+
+ACTIVITYAREAS: Booth 3,0,,AUTOSTATS(Yes,,):
+              Booth 2,0,,AUTOSTATS(Yes,,):
+              Booth 1,0,,AUTOSTATS(Yes,,):
+              Booth 7,0,,AUTOSTATS(Yes,,):
+              Booth 6,0,,AUTOSTATS(Yes,,):
+              Booth 5,0,,AUTOSTATS(Yes,,):
+              Booth 4,0,,AUTOSTATS(Yes,,):
+              Booth 8,0,,AUTOSTATS(Yes,,);
+

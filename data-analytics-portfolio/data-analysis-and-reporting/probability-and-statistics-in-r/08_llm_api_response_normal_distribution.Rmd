@@ -1,0 +1,240 @@
+---
+title: "LLM API Response Times: Normal and Exponential Distributions"
+subtitle: 'The Normal Distribution & Continuous Distributions in R'
+output:
+  html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = TRUE,
+  message = FALSE,
+  warning = FALSE
+)
+```
+
+## Objective
+
+In this lab, you will:
+
+- Compute probabilities using the normal distribution
+- Verify the Empirical Rule using simulation and visualization
+- Apply the normal approximation to the binomial distribution
+- Explore the exponential distribution and the memoryless property
+
+---
+
+## Dataset: LLM API Response Time Analysis
+
+You are a data engineer monitoring the performance of a large language model (LLM) API integrated into a customer-facing product. Based on production benchmarking data, API response times are approximately normally distributed with:
+
+- mean = **850 ms**
+- standard deviation = **150 ms**
+
+Let $X$ = response time (ms) for a single API call, so
+
+$$X \sim N(\mu = 850,\ \sigma^2 = 150^2)$$
+
+### Parameter Setup
+
+> ⚠️ **Do not modify the code in this chunk.** `mu` and `sigma` defined here are used throughout the lab.
+
+```{r params}
+mu    <- 850   # mean response time (ms)
+sigma <- 150   # standard deviation (ms)
+```
+
+---
+
+## Part 1 — Normal Distribution Probabilities
+
+Use `pnorm()` to answer each question below. Show your R code and write a sentence interpreting the result in context.
+
+> **Reminder:** `pnorm(x, mean, sd)` computes $P(X \leq x)$ by default. Use `lower.tail = FALSE` to compute $P(X > x)$.
+
+---
+
+### Q1. Probability of a fast response
+
+What is the probability that a single API call completes in **less than 700 ms**?
+
+
+```{r}
+
+pnorm(700, mean = mu, sd =sigma,  lower.tail = TRUE)
+```
+
+**Answer:** 
+Roughly 15.9% chance a single API call completes in under 700 ms.
+---
+
+### Q2. Probability of a slow response
+
+What is the probability that a single API call takes **more than 1,000 ms**?
+
+```{r}
+pnorm(1000, mean = mu, sd = sigma, lower.tail = FALSE)
+
+```
+
+**Answer:** 
+About 15.9% mirroring Q1 because is 1SD above the mean and 700 is 1 SD below.
+
+---
+
+### Q3. Probability within a performance window
+
+What proportion of API calls fall **between 700 ms and 1,000 ms**?
+
+```{r}
+pnorm(1000, mean=mu, sd=sigma)-pnorm(700, mean=mu, sd=sigma)
+```
+
+**Answer:** 
+68.3% fall between 700ms and 1000ms
+---
+
+## Part 2 — The Empirical Rule
+
+The **Empirical Rule** (also called the 68–95–99.7 Rule) states that for any normal distribution:
+
+| Interval | Theoretical % of values |
+|:---------|------------------------:|
+| $\mu \pm 1\sigma$ | 68.27% |
+| $\mu \pm 2\sigma$ | 95.45% |
+| $\mu \pm 3\sigma$ | 99.73% |
+
+In this part, you will simulate 500 API response times, compute the empirical percentages, and compare them visually to the theoretical values.
+
+> ⚠️ **Do not modify the simulation chunk below.** Use `set.seed(603)` to ensure reproducible results.
+
+```{r simulate-data}
+set.seed(603)
+n <- 500
+response_times <- rnorm(n, mean = mu, sd = sigma)
+```
+
+---
+
+### Q1. Build a comparison table
+
+Complete the code below. For each $k \in \{1, 2, 3\}$, compute the percentage of `response_times` values that fall within $[\mu - k\sigma,\ \mu + k\sigma]$, and store it in the `Empirical_Pct` column.
+
+```{r empirical-rule}
+results <- data.frame(
+  k               = 1:3,
+  Lower           = mu - (1:3) * sigma,
+  Upper           = mu + (1:3) * sigma,
+  Theoretical_Pct = c(68.27, 95.45, 99.73)
+)
+
+# Fill in Empirical_Pct: for each k, compute the % of response_times within [Lower, Upper]
+# Hint: use mean() on a logical condition, then multiply by 100
+results$Empirical_Pct <- sapply(1:3, function(k) {
+  mean(response_times >= results$Lower[k] & response_times <= results$Upper[k]) *100
+ 
+})
+
+results
+```
+
+
+---
+
+### Q2. Visualize the comparison
+
+Create a **side-by-side bar chart** comparing the theoretical and empirical percentages for each interval ($\mu \pm 1\sigma$, $\mu \pm 2\sigma$, $\mu \pm 3\sigma$).
+
+Requirements:
+
+- Use `barplot()` with `beside = TRUE`
+- Use different colors for "Theoretical" and "Empirical" bars
+- Label the x-axis groups clearly (e.g., "Within 1 SD", "Within 2 SD", "Within 3 SD")
+- Label the y-axis as "Percent (%)"
+- Include a `legend()` distinguishing the two bar types
+
+```{r}
+barplot(
+  rbind(results$Theoretical_Pct, results$Empirical_Pct),
+  beside = TRUE,
+  names.arg = c("Within 1 SD", "Within 2 SD", "Within 3 SD"),
+  col = c("lightblue", "lightgreen"),
+  ylab = "Percent(%)",
+  ylim = c(0, 110),
+  main = "Empirical Rule: Theoretical vs. Empirical"
+)
+legend("topleft", legend = c("Theoretical", "Empirical"),
+    fill = c("lightblue", "lightgreen")
+)
+
+```
+
+---
+
+## Part 3 — Analytical Thinking
+
+### Task 3.1 Normal Approximation to the Binomial
+
+Your API server receives **200 requests per hour**. Based on the normal distribution model for response times ($X \sim N(850, 150^2)$), each request independently has a probability
+
+$$p = P(X > 1000)$$
+
+of being slow (i.e., exceeding 1,000 ms).
+
+Let $Y$ = number of slow requests per hour. Then:
+
+$$Y \sim \text{Binomial}(n = 200,\ p)$$
+
+When $np \geq 10$ and $n(1-p) \geq 10$, the normal approximation is appropriate:
+
+$$Y \approx N\!\left(\mu_Y = np,\ \sigma_Y^2 = np(1-p)\right)$$
+
+**Your task:** First compute $p$ using `pnorm()`. Then verify the conditions, and use the normal approximation **with continuity correction** to find $P(Y \leq 40)$. Compare your result to the exact binomial probability.
+
+```{r}
+p <- pnorm(1000, mean = mu, sd = sigma, lower.tail = FALSE)
+n <- 200
+n*p
+n*(1-p)
+
+mu_y <- n*p
+sigma_y <- sqrt(n*p*(1-p))
+
+#Continuity correction (40->40.5)
+pnorm(40.5, mean = mu_y, sd = sigma_y)
+pbinom(40, size = n,prob = p)
+```
+
+### Task 3.2 Exponential Inter-Arrival Times
+
+The time **between** consecutive API requests follows an exponential distribution. Suppose requests arrive at a rate of **12 per minute**.
+
+> Note: Since the rate is in requests per minute, convert seconds to minutes before computing.
+
+---
+
+### Q1. Probability of arrival within 3 seconds
+
+What is the probability that the next request arrives within **3 seconds**?
+
+```{r}
+
+pexp(3/60,rate=12)
+```
+
+**Answer:** 
+45.1% probability that the next request arrives within 3 seconds.
+---
+
+### Q2. Memoryless property
+
+Suppose you have already waited **5 seconds** with no new request. What is the probability that the next request arrives within **3 more seconds**?
+
+```{r}
+(pexp(8/60, rate=12)-pexp(5/60, rate=12))/(1-pexp(5/60, rate=12))
+
+```
+
+**Answer:** 
+.4511 exponential is memoryless. Waiting 5 seconds does not change the chance in the next 3 seconds. 
+---

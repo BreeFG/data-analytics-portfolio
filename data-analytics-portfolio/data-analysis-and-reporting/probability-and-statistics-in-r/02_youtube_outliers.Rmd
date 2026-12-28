@@ -1,0 +1,182 @@
+---
+title: "YouTube Channel Statistics: Mean vs. Median and the 1.5 × IQR Rule"
+subtitle: 'Numerical Summaries and Identifying Outliers'
+output:
+  html_document
+---
+
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = TRUE,
+  message = FALSE,
+  warning = FALSE,
+  fig.width = 7,
+  fig.height = 4.5
+)
+```
+
+## Objective
+
+The goal of this lab is to practice calculating and interpreting numerical summaries using real-world data from the world's top YouTube channels. You will explore how "Viral" superstars create extreme outliers and learn why the median is often more representative than the mean in skewed social data.
+
+---
+
+## Dataset: Global YouTube Statistics 2023
+
+The data used in this lab was originally sourced from Kaggle, a popular platform for data science and machine learning. This dataset contains statistics on the top 995 YouTube channels.
+
+> Download the *Global YouTube Statistics 2023* dataset from Kaggle and place it in the same folder as this file.
+
+```{r}
+# Loading the actual Global YouTube Statistics 2023 dataset
+yt_data <- read.csv("Global YouTube Statistics.csv")
+
+# Data Cleaning: Removing rows with 0 subscribers or views to ensure quality & Drop missing categories (or blank categories)
+yt_clean <- subset(yt_data, subscribers > 0 & video.views > 0 & !is.na(category) & category != "")
+
+# Display the top 6 rows
+head(yt_clean[, c("Youtuber", "subscribers", "video.views", "category")])
+```
+
+---
+
+> IMPORTANT: For all subsequent tasks and calculations in this lab, please use the cleaned dataset `yt_clean`.
+
+## Part 1 — Measures of Center
+
+In the creator economy, a few channels like MrBeast or T-Series have billions of views, while others have much less. This creates a massive gap between the mean and the median.
+
+### Task 1.1 Calculate Mean and Median for Subscribers
+
+Calculate the mean and median for the `subscribers` column.
+
+```{r}
+mean_subscribers <- mean(yt_clean$subscribers)
+median_subscribers <- median(yt_clean$subscribers)
+
+paste("The mean for the subscribers:", round(mean_subscribers, 2))
+paste("The median for the subscribers:", round(median_subscribers, 2))
+```
+
+
+#### Interpretation
+Compare the mean and the median. Which one is larger? In 1-2 sentences, explain what this difference tells you about the shape of the subscriber distribution (is it symmetric or skewed?).
+
+**Your response:** 
+The mean is larger compared to the median. The shape for the subscriber's column will be a positively skewed and pushing the mean upward.
+---
+
+## Part 2 — Measures of Spread
+
+### Task 2.1 Calculate Standard Deviation
+
+Calculate the standard deviation of `subscribers`.
+
+```{r}
+sd_subscribers <- sd(yt_clean$subscribers)
+paste("The standard deviation: ", round(sd_subscribers, 2))
+```
+
+
+### Task 2.2 The Five-Number Summary
+
+Use the `summary()` function to look at the distribution of `subscribers`.
+
+```{r}
+summary_subscribers <- c(yt_clean$subscribers)
+summary(summary_subscribers)
+```
+
+
+#### Interpretation
+
+Look at the Maximum value compared to the 3rd Quartile ($Q_3$). Why is the maximum so much higher than the rest of the data? What does this tell you about "success" on YouTube?
+
+**Your response:** 
+The maximum number subscribers are higher shows small number of youtubers with extremely high subscriber counts.  
+---
+
+## Part 3 — Detecting Outliers
+
+To identify which channels are "Outliers" (mathematically extreme even among top-tier YouTubers), we use the 1.5 x IQR rule.
+
+### Task 3.1 Calculate the "Upper Fence" for Subscribers
+
+1. Calculate the IQR.
+2. Calculate the Upper Fence ($Q_3 + 1.5 \times IQR$).
+
+```{r}
+Q1 <- quantile(summary_subscribers, 0.25)
+Q3 <- quantile(summary_subscribers, 0.75)
+IQR_value <- Q3-Q1
+
+Lower_Fence <- Q1 - 1.5 * IQR_value
+Upper_Fence <- Q3 + 1.5 * IQR_value
+paste(IQR_value)
+paste("The Upper Fence:", Upper_Fence)
+mean(summary_subscribers, trim = 0.10)
+mean
+```
+
+
+### Task 3.2 Identify the Outlier Channels
+
+How many channels in this dataset are considered "Upper Outliers"?
+
+```{r}
+#names(yt_clean)
+outliers <- yt_clean$subscribers[yt_clean$subscribers > Upper_Fence]
+paste("The outliers are:", length(outliers))
+```
+
+#### Interpretation
+
+If a channel is an outlier in this dataset, it means they are significantly more successful than the "typical" top-tier YouTuber. Why might these outliers be the most famous names we know?
+
+
+**Your response:**
+The outlier channels are creators that have been most successful on Youtube. May have been viral, engaging content which is very popular. 
+---
+
+## Part 4 — Visualization
+
+### Task 4.1 Boxplot of Subscribers
+
+Create a boxplot for subscribers. We will divide by 1,000,000 to see the units in "Millions".
+
+**Required:** Include a meaningful **title** and **y-axis label**.
+
+```{r}
+boxplot(yt_clean$subscribers / 1000000,
+        horizontal = TRUE,
+        main="Boxplot of subscribers",
+        ylab= "Subscribers(Millions)")
+```
+
+
+#### Interpretation
+Based on the boxplot, describe the presence of outliers. If we removed the top 10 most-subscribed channels, would the Standard Deviation of this dataset increase, decrease, or stay the same? Why?
+
+**Your response:** 
+The boxplot shows outliers with significantly higher subscribers. Trimming the top 10 most-subscribed channels would decrease the standard deviation because those high subscriber value would be removed. 
+
+### Task 4.2 Create side-by-side boxplots 
+
+Create side-by-side boxplots to compare the number of subscribers (`subscribers`, units in "Millions") across different categories (`category`). Use `las = 2` to rotate the x-axis labels if they overlap.
+
+**Required:** Include a meaningful **title** and axis labels.
+
+```{r}
+
+boxplot(yt_clean$subscribers/ 1000000 ~ yt_clean$category,
+        las = 3,
+        col = "blue",
+        main="Subscribers by Youtube Category",
+        xlab = "Category labels",
+        ylab= "Subscribers(Millions)")
+
+```
+
+
+---

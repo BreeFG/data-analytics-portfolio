@@ -1,0 +1,163 @@
+---
+title: "NBA Three-Point Attempts and Turnovers: Joint Distributions and Correlation"
+subtitle: 'Joint Distributions and Correlation in R'
+output:
+  html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = TRUE,
+  message = FALSE,
+  warning = FALSE
+)
+```
+
+## Objective
+
+In this lab, you will:
+
+- Derive marginal PMFs from a joint PMF and compute means and standard deviations
+- Test independence and compute a conditional distribution
+- Compute covariance and correlation and interpret the relationship
+
+---
+
+## Dataset: NBA 2023–24 Season — Three-Point Attempts and Turnovers
+
+In the 2023–24 NBA season, high-usage guards generate many three-point attempts but also risk turnovers. Understanding the **joint behavior** of these two variables helps front offices evaluate player efficiency.
+
+We model a randomly selected game from a typical high-usage guard:
+
+- $X$ = number of three-point shots **attempted** in a game ($x = 0, 1, 2, 3, 4$)
+- $Y$ = number of **turnovers** committed in a game ($y = 0, 1, 2, 3$)
+
+The joint PMF $p(x, y) = P(X = x,\ Y = y)$, estimated from 2023–24 NBA play-by-play data, is given below.
+
+| | $Y = 0$ | $Y = 1$ | $Y = 2$ | $Y = 3$ |
+|:---:|:---:|:---:|:---:|:---:|
+| $X = 0$ | 0.06 | 0.07 | 0.03 | 0.01 |
+| $X = 1$ | 0.07 | 0.10 | 0.06 | 0.02 |
+| $X = 2$ | 0.05 | 0.10 | 0.08 | 0.03 |
+| $X = 3$ | 0.03 | 0.07 | 0.08 | 0.04 |
+| $X = 4$ | 0.01 | 0.02 | 0.05 | 0.02 |
+
+---
+
+## Part 1 — Marginal Distributions and Moments
+
+**Q1.** Compute the marginal PMFs of $X$ and $Y$ using `rowSums()` and `colSums()`. Then calculate $E(X)$, $\text{SD}(X)$, $E(Y)$, and $\text{SD}(Y)$ using the shortcut formula $\text{Var}(X) = E(X^2) - [E(X)]^2$. Interpret $E(X)$ and $E(Y)$ in the context of the problem.
+
+
+### Answers
+
+```{r}
+#Create the joint PMF table as a matrix
+joint <- matrix(
+  c(0.06, 0.07, 0.03, 0.01,
+    0.07, 0.10, 0.06, 0.02,
+    0.05, 0.10, 0.08, 0.03,
+    0.03, 0.07, 0.08, 0.04,
+    0.01, 0.02, 0.05, 0.02),
+  nrow = 5, byrow = TRUE,
+  dimnames = list(x = 0:4, y = 0:3)
+)
+joint
+sum(joint)
+```
+
+```{r}
+#Row sums
+(pX<-rowSums(joint))
+#Column sums
+(pY<-colSums(joint))
+
+```
+```{r}
+# Extract values from the matrix labels
+x_values <- as.numeric(rownames(joint))
+y_values <- as.numeric(colnames(joint))
+
+# Mean = sum of value × probability
+(mu_X <- sum(x_values * pX))
+```
+```{r}
+# Mean = sum of value × probability
+(mu_Y <- sum(y_values * pY))
+```
+```{r}
+# Shortcut formula: Var = E(X^2) - [E(X)]^2
+var_X <- sum(x_values^2 * pX) - mu_X^2
+var_Y <- sum(y_values^2 * pY) - mu_Y^2
+#SD
+sd_X <- sqrt(var_X)
+sd_Y <- sqrt(var_Y)
+
+c(mu_X = mu_X, sd_X = sd_X, mu_Y = mu_Y, sd_Y = sd_Y)
+
+```
+
+
+
+
+---
+
+## Part 2 — Independence and Conditional Distribution
+
+**Q1.** Construct the joint PMF under the assumption of independence (i.e., the product of the two marginals). Compare the cell $(X = 2, Y = 1)$ between the actual joint PMF and the independence PMF. Are $X$ and $Y$ independent? Justify your answer.
+
+### Answers
+
+```{r}
+#Independence PMF= outer
+indep <- outer(pX, pY)
+round(indep, 2)
+#Compare the (X=2,Y=1)
+joint["2", "1"]    # actual
+indep["2", "1"]    # independent
+
+```
+X and Y are not independent. Independence p(x,y)=p_X(x)*p_Y(y) for every cell. The two numbers are numbers are different in this cell and one mismatch rules out independence. 
+---
+
+**Q2.** Compute the conditional PMF of $Y$ given $X = 3$. Use it to find $E(Y \mid X = 3)$ and compare it to the unconditional $E(Y)$. What does the difference tell you about the relationship between three-point attempts and turnovers?
+
+$$P(Y = y \mid X = 3) = \frac{P(X = 3,\ Y = y)}{P(X = 3)}$$
+
+### Answers
+
+```{r}
+# Conditional PMF: divide the X = 3 row by P(X = 3)
+cond_Y_given_3 <- joint["3", ] / pX["3"]
+cond_Y_given_3
+sum(cond_Y_given_3) 
+
+# Conditional expectation
+E_Y_given_3 <- sum(y_values * cond_Y_given_3)
+E_Y_given_3
+mu_Y
+```
+Conditional 1.59 compared to unconditional E(Y)=1.32, about 0.27 more turnovers per game. 
+
+---
+
+## Part 3 — Covariance and Correlation
+
+**Q1.** Compute $\text{Cov}(X, Y)$ and $\rho_{X,Y}$ using the formulas below. Interpret the sign and magnitude of $\rho_{X,Y}$ and discuss what this tells a basketball analyst about this player's performance.
+
+$$\text{Cov}(X, Y) = E(XY) - E(X)\,E(Y), \qquad \rho_{X,Y} = \frac{\text{Cov}(X,Y)}{\text{SD}(X)\,\text{SD}(Y)}$$
+
+### Answers
+
+```{r}
+# E(XY) using the joint PMF
+E_XY <- sum(outer(x_values, y_values) *joint)
+
+# Cov(X,Y) and correlation
+cov_XY <-E_XY -mu_X * mu_Y
+rho_XY <-cov_XY / (sd_X * sd_Y)
+
+c(E_XY =E_XY, cov_XY =cov_XY, rho_XY =rho_XY)
+```
+Positive sign that more three-point attempts tend to correlate with turnovers. Magnitude is weak(.286) Three-point attempts and turnovers rise together in the game but it does not show favor on either. Attempts will not predict risk for the player. 
+---

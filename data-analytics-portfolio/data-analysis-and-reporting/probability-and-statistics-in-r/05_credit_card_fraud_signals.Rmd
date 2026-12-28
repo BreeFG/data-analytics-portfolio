@@ -1,0 +1,228 @@
+---
+title: "Rule-Based Credit Card Fraud Flags: PMF, CDF and Expected Cost"
+subtitle: 'Discrete Random Variables in R'
+output:
+  html_document
+---
+
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = TRUE,
+  message = FALSE,
+  warning = FALSE
+)
+```
+
+## Objective
+
+In this lab, you act as a data scientist for a credit-card company. Your goal is to build a transparent rule-based fraud flagging system by:
+
+- Engineering a discrete random variable **$X$ = number of suspicious signals** for each transaction.
+- Estimating the PMF and CDF of $X$ from real transaction data.
+- Using the distribution of $X$ to answer business decision questions.
+
+---
+
+## Dataset: Credit Card Transactions (Fraud Detection)
+
+A bank wants to flag potentially fraudulent transactions. Instead of a black-box model, we will build a transparent rule-based system.
+
+Let $X$ be the number of suspicious signals triggered by a transaction (e.g., high amount, unusual time, location mismatch). In this lab, we use **four** signals, so the value of $X$ can range from 0 to 4.
+
+
+### Data Loading & Feature Engineering 
+
+Load the `creditcard.csv` dataset and create four binary signal columns (`s1`, `s2`, `s3`, `s4`) based on the following rules. Then, create the discrete random variable `X_signals` by summing these four columns.
+
+**Signal rules**:
+
+- `s1`: Amount > 95th percentile (high transaction amount)
+- `s2`: |V1| > 2.5 (unusual value in feature V1)
+- `s3`: |V2| > 2.5 (unusual value in feature V2)
+- `s4`: Transaction time is between midnight and 6 AM (`Time %% 86400 < 21600`)
+
+> Download the *Credit Card Fraud Detection* dataset (creditcard.csv) from Kaggle and place it in the same folder as this file.
+
+```{r}
+# Assuming 'creditcard.csv' is in your working directory.
+fraud_data <- read.csv("creditcard.csv")
+
+# Define thresholds based on the 95th percentile
+amt_threshold <- quantile(fraud_data$Amount, 0.95, na.rm = TRUE)
+
+# Engineer the signals (1 = Suspicious, 0 = Normal)
+fraud_data$s1 <- ifelse(fraud_data$Amount > amt_threshold, 1, 0)
+fraud_data$s2 <- ifelse(abs(fraud_data$V1) > 2.5, 1, 0)
+fraud_data$s3 <- ifelse(abs(fraud_data$V2) > 2.5, 1, 0)
+fraud_data$s4 <- ifelse(fraud_data$Time %% 86400 < 21600, 1, 0) 
+
+# Create the Random Variable X
+fraud_data$X_signals <- fraud_data$s1 + fraud_data$s2 + fraud_data$s3 + fraud_data$s4
+```
+
+
+> IMPORTANT: For all subsequent tasks, please use the engineered dataset `fraud_data`.
+
+---
+
+## Part 1 — Probability Mass Function (PMF)
+
+### Task 1.1 Build the PMF table
+
+Create a data frame named `pmf_table` that contains the possible values of $X$ (`x`) and the probability mass function (`px`). 
+
+```{r}
+pmf_table <- data.frame(
+  x = 0:4,
+  px = sapply(0:4, function(v) sum(fraud_data$X_signals == v) / nrow(fraud_data))
+)
+pmf_table
+```
+
+
+### Task 1.2 Validate the PMF
+
+Check that this is a valid PMF.
+
+```{r}
+all(pmf_table$px >= 0)
+sum(pmf_table$px)
+```
+
+
+### Task 1.3 Visualize the PMF
+
+Create a bar plot of the PMF.
+
+```{r}
+par(mfrow = c(1, 1))
+bp <- barplot(pmf_table$px, names.arg = pmf_table$x, 
+              main = "PMF of X (number of suspicious signals)",
+              xlab = "X (signals triggered)",
+              ylab = "Probability")
+
+```
+
+**Questions**:
+
+1. From the PMF, does the distribution look symmetric, left-skewed, or right-skewed?
+2. Which value of X is most likely (the mode)?
+3. Compute (from `pmf_table`):
+   - $P(X=0)$
+   - $P(X\le 1)$
+   - $P(X\ge 3)$
+
+**Your response:** 
+1. Right-skewed.
+2. 0
+```{r}
+#3
+pmf_table$px[pmf_table$x == 0]
+sum(pmf_table$px[pmf_table$x <= 1])
+sum(pmf_table$px[pmf_table$x >= 3])
+```
+---
+
+## Part 2 — Cumulative Distribution Function (CDF)
+
+### Task 2.1 Compute the CDF using `cumsum()`.
+
+Add a column `Fx` where \(F(x)=P(X\le x)\).
+
+```{r}
+pmf_table$Fx <- cumsum(pmf_table$px)
+pmf_table
+```
+
+### Task 2.2 Visualize the CDF
+
+Plot the CDF using a step plot.
+
+```{r}
+plot(pmf_table$x, pmf_table$Fx, type = "s",
+     main = "CDF Plot", xlab = "x", ylab = "F(x)",
+     lwd = 2, col="blue")
+points(pmf_table$x, pmf_table$Fx, pch = 19, col = "blue")
+```
+
+**Questions**:
+
+1. Why is the CDF plot a **step function** rather than a smooth curve?
+2. Use your CDF table to find $P(X \le 2)$. 
+
+**Your response:** 
+1. The CDF plot is a step function because the cumulative distribution function (CDF) for a discrete random variable increases in steps at each possible value of the random variable. This is because the CDF represents the probability that the random variable is less than or equal to a given value, and for discrete variables, this probability jumps by the probability mass at each point, rather than changing smoothly.
+2.P(X<=2) 
+```{r}
+pmf_table$Fx[pmf_table$x == 2]
+
+```
+---
+
+## Part 3 — Mean and Variance of a Discrete Random Variable
+
+Compute $E(X)$, $Var(X)$, and $SD(X)$
+```{r}
+EX <- sum(pmf_table$x * pmf_table$px)
+EX2 <- sum(pmf_table$x^2 * pmf_table$px)
+VarX <- EX2 - EX^2
+SDX <- sqrt(VarX)
+
+EX; VarX; SDX
+```
+
+---
+
+## Part 4 — Analytical Thinking
+
+### Task 4.1 Business Application of CDF
+
+If the bank decides to automatically **flag/block** any transaction with **3 or more** suspicious signals, what percentage of all transactions will be blocked?
+
+```{r}
+pct_blocked <- sum(pmf_table$px[pmf_table$x >= 3]) * 100
+pct_blocked
+```
+
+
+### Task 4.2 Expected daily manual review cost
+
+Suppose the cost to manually review a flagged transaction (where $X \ge 3$) is \$10. If the bank processes 100,000 transactions a day, what is the expected daily cost for manual reviews?
+
+```{r}
+p_flagged <- sum(pmf_table$px[pmf_table$x >= 3])
+expected_daily_cost <- 10000 * p_flagged * 10
+expected_daily_cost
+```
+
+
+### Task 4.3 Conditional probability
+
+The dataset contains a column `Class` where:
+
+- `Class = 1` indicates confirmed fraud
+- `Class = 0` indicates a normal transaction
+
+Compute and compare:
+
+- Overall fraud rate $P(Fraud)$
+- Fraud rate among flagged transactions $P(Fraud \mid X \ge 3)$
+
+```{r}
+p_fraud_overall <- mean(fraud_data$Class == 1)
+
+p_fraud_given_flagged <- mean(fraud_data$Class[fraud_data$X_signals >= 3] == 1)
+
+p_fraud_overall
+p_fraud_given_flagged
+p_fraud_given_flagged / p_fraud_overall
+```
+
+**Question**:
+
+Is the fraud rate higher among flagged transactions than overall? By roughly how many times?
+
+**Your response:** 
+Yes it is higher among flagged transactions. The overall fraud rate is about 0.17% (0.001727), while the fraud rate among transactions with 3 or more suspicious signals is about 2.60% (0.026003). That means a flagged transaction is roughly 15 times more likely to be fraudulent than a random transaction. 15% more higher. 
+---

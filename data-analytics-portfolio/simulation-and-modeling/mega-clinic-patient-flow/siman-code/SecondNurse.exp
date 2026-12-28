@@ -1,0 +1,101 @@
+PROJECT,      "Mega Clinic Second Nurse","MARIAMA BANGURA, BREE FREYTES-GLOVER, NYDERA FLYTHE",,,No,Yes,Yes,Yes,No,No,Yes,No,No,
+              No;
+
+ATTRIBUTES:   Exam Visit,DATATYPE(Real);
+
+VARIABLES:    Exam Room.NumberOut,CLEAR(Statistics),CATEGORY("Exclude"):
+              Nurses Station.NumberOut,CLEAR(Statistics),CATEGORY("Exclude"):
+              Nurses Station.NumberIn,CLEAR(Statistics),CATEGORY("Exclude"):
+              Sign In.WIP,CLEAR(System),CATEGORY("Exclude-Exclude"),DATATYPE(Real):
+              Nurses Station.VATime,CLEAR(Statistics),CATEGORY("Exclude"):
+              After Lab.NumberOut True,CLEAR(Statistics),CATEGORY("Exclude"):
+              Sign In.NumberOut,CLEAR(Statistics),CATEGORY("Exclude"):
+              Lab XRay.VATime,CLEAR(Statistics),CATEGORY("Exclude"):
+              After Nurse.NumberOut False,CLEAR(Statistics),CATEGORY("Exclude"):
+              After Nurse.NumberOut True,CLEAR(Statistics),CATEGORY("Exclude"):
+              Check out.NumberIn,CLEAR(Statistics),CATEGORY("Exclude"):
+              Nurses Station.WIP,CLEAR(System),CATEGORY("Exclude-Exclude"),DATATYPE(Real):
+              Lab XRay.NumberIn,CLEAR(Statistics),CATEGORY("Exclude"):
+              Patient Arrives.NumberOut,CLEAR(Statistics),CATEGORY("Exclude"):
+              Lab XRay.NumberOut,CLEAR(Statistics),CATEGORY("Exclude"):
+              Check out.WaitTime,CLEAR(Statistics),CATEGORY("Exclude"):
+              Exam Room.WIP,CLEAR(System),CATEGORY("Exclude-Exclude"),DATATYPE(Real):
+              Check out.VATime,CLEAR(Statistics),CATEGORY("Exclude"):
+              After Lab.NumberOut False,CLEAR(Statistics),CATEGORY("Exclude"):
+              Exam Room.WaitTime,CLEAR(Statistics),CATEGORY("Exclude"):
+              Lab XRay.WaitTime,CLEAR(Statistics),CATEGORY("Exclude"):
+              Lab XRay.WIP,CLEAR(System),CATEGORY("Exclude-Exclude"),DATATYPE(Real):
+              Patient Leaves.NumberOut,CLEAR(Statistics),CATEGORY("Exclude"):
+              Sign In.WaitTime,CLEAR(Statistics),CATEGORY("Exclude"):
+              After Sign In.NumberOut False,CLEAR(Statistics),CATEGORY("Exclude"):
+              Exam Room.VATime,CLEAR(Statistics),CATEGORY("Exclude"):
+              Check out.WIP,CLEAR(System),CATEGORY("Exclude-Exclude"),DATATYPE(Real):
+              Exam Room.NumberIn,CLEAR(Statistics),CATEGORY("Exclude"):
+              Sign In.VATime,CLEAR(Statistics),CATEGORY("Exclude"):
+              Nurses Station.WaitTime,CLEAR(Statistics),CATEGORY("Exclude"):
+              After Sign In.NumberOut True,CLEAR(Statistics),CATEGORY("Exclude"):
+              Check out.NumberOut,CLEAR(Statistics),CATEGORY("Exclude"):
+              Sign In.NumberIn,CLEAR(Statistics),CATEGORY("Exclude");
+
+QUEUES:       Lab XRay.Queue,FIFO,,AUTOSTATS(Yes,,):
+              Nurses Station.Queue,FIFO,,AUTOSTATS(Yes,,):
+              Check out.Queue,FIFO,,AUTOSTATS(Yes,,):
+              Sign In.Queue,FIFO,,AUTOSTATS(Yes,,):
+              Exam Room.Queue,FIFO,,AUTOSTATS(Yes,,);
+
+PICTURES:     Picture.Person:
+              Picture.Green Ball:
+              Picture.Red Ball:
+              Picture.Yellow Ball:
+              Picture.Report:
+              Picture.Box:
+              Picture.Blue Ball;
+
+RESOURCES:    Receptionist,Capacity(1),,,COST(0.0,0.0,0.0),CATEGORY(Resources),,AUTOSTATS(Yes,,):
+              Nurse,Capacity(2),,,COST(0.0,0.0,0.0),CATEGORY(Resources),,AUTOSTATS(Yes,,):
+              Doctor,Capacity(3),,,COST(0.0,0.0,0.0),CATEGORY(Resources),,AUTOSTATS(Yes,,):
+              Checkout Clerk,Capacity(1),,,COST(0.0,0.0,0.0),CATEGORY(Resources),,AUTOSTATS(Yes,,):
+              Lab Tech,Capacity(1),,,COST(0.0,0.0,0.0),CATEGORY(Resources),,AUTOSTATS(Yes,,);
+
+TALLIES:      Lab XRay.VATimePerEntity,,DATABASE(,"VA Time Per Entity","Process","Lab XRay"):
+              Lab XRay.WaitTimePerEntity,,DATABASE(,"Wait Time Per Entity","Process","Lab XRay"):
+              Exam Room.WaitTimePerEntity,,DATABASE(,"Wait Time Per Entity","Process","Exam Room"):
+              Check out.TotalTimePerEntity,,DATABASE(,"Total Time Per Entity","Process","Check out"):
+              Nurses Station.VATimePerEntity,,DATABASE(,"VA Time Per Entity","Process","Nurses Station"):
+              Check out.WaitTimePerEntity,,DATABASE(,"Wait Time Per Entity","Process","Check out"):
+              Nurses Station.TotalTimePerEntity,,DATABASE(,"Total Time Per Entity","Process","Nurses Station"):
+              Exam Room.TotalTimePerEntity,,DATABASE(,"Total Time Per Entity","Process","Exam Room"):
+              Sign In.TotalTimePerEntity,,DATABASE(,"Total Time Per Entity","Process","Sign In"):
+              Lab XRay.TotalTimePerEntity,,DATABASE(,"Total Time Per Entity","Process","Lab XRay"):
+              Exam Room.VATimePerEntity,,DATABASE(,"VA Time Per Entity","Process","Exam Room"):
+              Sign In.VATimePerEntity,,DATABASE(,"VA Time Per Entity","Process","Sign In"):
+              Sign In.WaitTimePerEntity,,DATABASE(,"Wait Time Per Entity","Process","Sign In"):
+              Nurses Station.WaitTimePerEntity,,DATABASE(,"Wait Time Per Entity","Process","Nurses Station"):
+              Check out.VATimePerEntity,,DATABASE(,"VA Time Per Entity","Process","Check out"):
+              Exam Visit per Patient,"",DATABASE(,"Expression","User Specified","Exam Visit per Patient");
+
+OUTPUTS:      Exam Room.NumberOut,,Exam Room Number Out,DATABASE(,"Number Out","Process","Exam Room"):
+              Nurses Station.NumberOut,,Nurses Station Number Out,DATABASE(,"Number Out","Process","Nurses Station"):
+              Nurses Station.NumberIn,,Nurses Station Number In,DATABASE(,"Number In","Process","Nurses Station"):
+              Nurses Station.VATime,,Nurses Station Accum VA Time,DATABASE(,"Accum VA Time","Process","Nurses Station"):
+              Sign In.NumberOut,,Sign In Number Out,DATABASE(,"Number Out","Process","Sign In"):
+              Lab XRay.VATime,,Lab XRay Accum VA Time,DATABASE(,"Accum VA Time","Process","Lab XRay"):
+              Check out.NumberIn,,Check out Number In,DATABASE(,"Number In","Process","Check out"):
+              Lab XRay.NumberIn,,Lab XRay Number In,DATABASE(,"Number In","Process","Lab XRay"):
+              Lab XRay.NumberOut,,Lab XRay Number Out,DATABASE(,"Number Out","Process","Lab XRay"):
+              Check out.WaitTime,,Check out Accum Wait Time,DATABASE(,"Accum Wait Time","Process","Check out"):
+              Check out.VATime,,Check out Accum VA Time,DATABASE(,"Accum VA Time","Process","Check out"):
+              Exam Room.WaitTime,,Exam Room Accum Wait Time,DATABASE(,"Accum Wait Time","Process","Exam Room"):
+              Lab XRay.WaitTime,,Lab XRay Accum Wait Time,DATABASE(,"Accum Wait Time","Process","Lab XRay"):
+              Sign In.WaitTime,,Sign In Accum Wait Time,DATABASE(,"Accum Wait Time","Process","Sign In"):
+              Exam Room.VATime,,Exam Room Accum VA Time,DATABASE(,"Accum VA Time","Process","Exam Room"):
+              Exam Room.NumberIn,,Exam Room Number In,DATABASE(,"Number In","Process","Exam Room"):
+              Sign In.VATime,,Sign In Accum VA Time,DATABASE(,"Accum VA Time","Process","Sign In"):
+              Nurses Station.WaitTime,,Nurses Station Accum Wait Time,DATABASE(,"Accum Wait Time","Process","Nurses Station"):
+              Check out.NumberOut,,Check out Number Out,DATABASE(,"Number Out","Process","Check out"):
+              Sign In.NumberIn,,Sign In Number In,DATABASE(,"Number In","Process","Sign In");
+
+REPLICATE,    10,,DaysToBaseTime(30),Yes,Yes,,,,24,Minutes,No,No,,,Yes,No;
+
+ENTITIES:     Patient,Picture.Report,0.0,0.0,0.0,0.0,0.0,0.0,AUTOSTATS(Yes,,);
+
